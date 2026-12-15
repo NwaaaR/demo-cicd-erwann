@@ -16,3 +16,5 @@ maven cache is not found
 Rerun 2 :
 Cache restored from key: setup-java-Linux-x64-maven-d487742443d557c93d7fb93a80484cbf4450c57ce808688bc68ea41629cddc6f
 
+Résultat des comptes :
+Ecart d'estimation de 7s, entre les 30 prévu et 23 initiales, de plus le cache maven est absent au premier run mais est restaurer au rerun d'après.
