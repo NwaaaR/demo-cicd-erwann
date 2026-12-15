@@ -26,3 +26,6 @@ Sur le build(21) on a cette erreur :
 [ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project demo-cicd: Fatal error compiling: error: release version 25 not supported -> [Help 1]
 
 Aussi le build(25) à pris trop de requests, qui a invalidé le cache, avant le passage en vert, mais il compile bien en JDK 25 !
+
+# Etape - Artefact :
+Prédiction : Je pense que le run sera vert et contiendra le run en artefact.
