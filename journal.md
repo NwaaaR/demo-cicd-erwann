@@ -18,3 +18,6 @@ Cache restored from key: setup-java-Linux-x64-maven-d487742443d557c93d7fb93a8048
 
 Résultat des comptes :
 Ecart d'estimation de 7s, entre les 30 prévu et 23 initiales, de plus le cache maven est absent au premier run mais est restaurer au rerun d'après.
+
+# Etape - Matrice & Echec JDK
+Prédition : Si on passe le compiler maven à 25, la branche build(25) compilera, mais je pense que le build(21), va éhouer car le JDK 21 peut pas vraiment cibler la release future 25...
