@@ -6,6 +6,13 @@ Avant de push :
 
 | Run     | Heure | Durée | Lien du run |
 | ------- | ----- | ----- | ----------- |
-| prévu   | 11:11 | 30 s  | —           |
-| 1er run |       |       |             |
-| 2e run  |       |       |             |
+| prévu   | 11:11 | 30 s  | -           |
+| 1er run | 11:13 | 23 s  | https://github.com/NwaaaR/demo-cicd-erwann/actions/runs/49516000282/attempts/1            |
+| 2e run  | 11:17 | 26s   | https://github.com/NwaaaR/demo-cicd-erwann/actions/runs/49516000282/attempts/2            |
+
+Ligne Cache Maven pour les runs :
+Rerun 1 :
+maven cache is not found
+Rerun 2 :
+Cache restored from key: setup-java-Linux-x64-maven-d487742443d557c93d7fb93a80484cbf4450c57ce808688bc68ea41629cddc6f
+
