@@ -1,5 +1,7 @@
 # demo-cicd — projet de départ du module CI/CD
 
+[![CI](https://github.com/NwaaaR/demo-cicd-erwann/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NwaaaR/demo-cicd-erwann/actions/workflows/ci.yml)
+
 Service Java minimal : il sert à faire tourner une chaîne d'intégration, pas à impressionner. Vous
 le récupérez au TP 07 et il vous suit jusqu'au TP 13.
 
