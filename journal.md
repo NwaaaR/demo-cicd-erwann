@@ -29,3 +29,9 @@ Aussi le build(25) à pris trop de requests, qui a invalidé le cache, avant le 
 
 # Etape - Artefact :
 Prédiction : Je pense que le run sera vert et contiendra le run en artefact.
+
+Prédictions bonnes :
+dans le build 25, le upload JAR artifact :
+Warning: No files were found with the provided path: target/dossier-inexistant/*.jar. No artifacts will be uploaded.
+
+Et on était bon du coup sur la prédiction.
