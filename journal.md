@@ -21,3 +21,7 @@ Ecart d'estimation de 7s, entre les 30 prévu et 23 initiales, de plus le cache 
 
 # Etape - Matrice & Echec JDK
 Prédition : Si on passe le compiler maven à 25, la branche build(25) compilera, mais je pense que le build(21), va éhouer car le JDK 21 peut pas vraiment cibler la release future 25...
+
+
+Sur le build(21) on a cette erreur : 
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.15.0:compile (default-compile) on project demo-cicd: Fatal error compiling: error: release version 25 not supported -> [Help 1]
