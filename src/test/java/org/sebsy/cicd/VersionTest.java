@@ -67,4 +67,13 @@ class VersionTest {
     assertTrue(Version.parse("2.0.0").compareTo(Version.parse("1.99.99")) > 0);
   }
 
+  // Ajout test manquant suite au rapport JaCoCo
+  @Test
+  @DisplayName("a fix increments only the patch")
+  void next_patch_increments_only_the_patch() {
+    Version next = Version.parse("1.4.2").nextPatch();
+
+    assertEquals("1.4.3", next.toString());
+  }
+
 }
