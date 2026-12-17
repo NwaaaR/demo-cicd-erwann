@@ -35,3 +35,141 @@ dans le build 25, le upload JAR artifact :
 Warning: No files were found with the provided path: target/dossier-inexistant/*.jar. No artifacts will be uploaded.
 
 Et on était bon du coup sur la prédiction.
+
+
+## - TP08 - 
+
+# Lecture des tests, analyse des AAA :
+Soit Arrange, Act, Assert :
+
+Dans le fichier Java, VersionTest.java :
+
+Dans le test : parse_reads_the_three_numbers - L13-21
+Arrange : La chaine "1.4.2"
+Act : Version.parse("1.4.2")
+Assert : Les 3 assertEquals, qui verifient SI notre major()==1, minor()==4 et patch()==2
+
+Dans le test : next_minor_resets_the_patch - L23-29
+Arrange : Version.parse("1.4.2")
+Act : .nextMinor()
+Assert : assertEquals("1.5.0", next.toString())
+
+Dans le test : compare_is_numeric
+Arrange : Version.parse("1.10.0") et Version.parse("1.9.0")
+Act : .compareTo(...)
+Assert : assertTrue(... > 0)
+
+Dans le test : parse_rejects_garbage 6 L37-41
+Arrange : Ici l'entrée parait invalide "1.4"
+Act + Assert : Regroupé par JUnit : assertThrows(IllegalArgumentException.class, () -> Version.parse("1.4"))
+
+--- Info sur le premier mvn -B verify :
+[INFO] --- jacoco:0.8.15:report (report) @ demo-cicd ---
+[INFO] Loading execution data file C:\Users\Erwann MARCHAND\Documents\DevOps2\demo-cicd-erwann\target\jacoco.exec
+[INFO] Analyzed bundle 'demo-cicd' with 2 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  6.648 s
+[INFO] Finished at: 2026-12-17T10:46:50+01:00
+[INFO] ------------------------------------------------------------------------
+
+Fini avec succès, on va commencer l'étape 2 :
+
+# Etape 2 - Cycle TDD : 
+
+On commence par tester de mettre le test avant le code, on run un test global via mvn -B test, et on voit bien que notre nouveau test ne fonctionne pas :
+
+[ERROR] Errors:
+[ERROR]   VersionTest.next_major_resets_minor_and_patch:47  Unresolved compilation problem:
+        The method nextMajor() is undefined for the type Version
+
+[INFO]
+[ERROR] Tests run: 5, Failures: 0, Errors: 1, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+
+Après avoir ajouter le bout de code comme demandé dans Version.java, on peut rerun les test et voici ce qu'on obtient :
+
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] -----------------------------------------------------------------------
+
+Donc les tests sont au vert, on vient de faire les 2 premières étapes du TDD, maintenant on passe à la partie Refactor et les 2 tests aux limites : 
+
+Pour le refactor : 
+On a les 3 lignes allant au nextpatch, nextminor, nextmajor, elles tiennent en une ligne, avec une sémantique différente, l'étape Refactor en elle meme sert aussi à verifier qu'il n'y a rien d'inutile à factoriser !
+
+
+Maintenant on va ajouter 2 tests aux limites pour justement voir si on doit refaire une boucle de TDD.
+
+Succès :
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running org.sebsy.cicd.VersionTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.204 s -- in org.sebsy.cicd.VersionTest
+[INFO]
+[INFO] Results:
+[INFO]
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
+[INFO]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+
+# Etape 3 - 
+
+Pari 7. : 
+Prédiction : Je pense que le build ne va pas passer les 80 % sur Version, parce qu'aucun test n'appelle la méthode nextPatch() et que certains cas d'erreur (nombres négatifs ou format non numérique dans parse) ne sont pas testés non plus.
+
+Verdict JaCoCo : 
+[INFO] --- jacoco:0.8.15:check (check) @ demo-cicd ---
+[INFO] Loading execution data file C:\Users\Erwann MARCHAND\Documents\DevOps2\demo-cicd-erwann\target\jacoco.exec
+[INFO] Analyzed bundle 'demo-cicd' with 2 classes
+[WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+
+Ecart : On va bien que ici on couvre 75% et non 80% donc le build fail.
+
+![Informations sur le rapport JaCoCo](image.png)
+
+On ajoute donc le test manquant dans le VersionTest.java :
+
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+
+On est bon.
+
+# Etape 4 -
+
+[INFO] <<< spotbugs:4.10.4.1:check (spotbugs) < :spotbugs @ demo-cicd <<<
+[INFO]
+[INFO]
+[INFO] --- spotbugs:4.10.4.1:check (spotbugs) @ demo-cicd ---
+[INFO] BugInstance size is 1
+[INFO] Error size is 0
+[INFO] Total bugs: 1
+[ERROR] Low: Comparaison d'objets String utilisant == ou != dans org.sebsy.cicd.App.health(HttpExchange) [org.sebsy.cicd.App] At App.java:[line 38] ES_COMPARING_STRINGS_WITH_EQ
+
+
+Quand on fait la pull request vers main, j'ai bien une erreur le CI passe en rouge :
+https://github.com/NwaaaR/demo-cicd-erwann/actions/runs/50031608703/job/154230541428
+
+
+Cause : règle SpotBugs, on reproche de comparer 2 strings avec un == au lieu d'utiliser equals .
+
+[INFO] --- spotbugs:4.10.4.1:check (spotbugs) @ demo-cicd ---
+[INFO] BugInstance size is 0
+[INFO] Error size is 0
+[INFO] No errors/warnings found
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------

@@ -35,8 +35,8 @@ public final class App {
    * code: the rollback lab needs a failure it can cause on purpose, and reproduce.
    */
   static void health(HttpExchange exchange) throws IOException {
-    boolean down = System.getenv("HEALTH") == "down";
-      if (down) {
+  boolean down = "down".equalsIgnoreCase(System.getenv("HEALTH"));
+    if (down) {
       LOG.warn("health probe answering DOWN (HEALTH=down)");
       respond(exchange, 503, "{\"status\":\"DOWN\"}");
       return;
