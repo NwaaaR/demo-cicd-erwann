@@ -200,3 +200,75 @@ maintenant dans les 2 builds on a l'erreur disant que la rule n'est pas respect�
 
 On voit ceci donc dans le pull request :
 ![Pull request qui ne marche pas car build n'a pas succeeded](image-3.png)
+
+
+# On continue sur le TP 09 avec docker, après avoir build le conteneur, on check si il est up :
+![Up & snapshot](image-4.png)
+
+On peut voir aussi que la VM demo-cicd est pas très lourde contrairement à la maven :
+
+![Size des VMs](image-6.png)
+
+Ok, maintenant, on a fait une commande pour voir le contexte du build et on obtient ceci :
+
+#4 transferring context: 2B done
+#5 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14
+ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#7 transferring context: 3.36kB 0.0s done
+#8 [build 2/6] WORKDIR /app
+#9 [build 3/6] COPY pom.xml .
+#10 [build 4/6] RUN mvn -B dependency:go-offline
+#11 [build 5/6] COPY src ./src
+#12 [build 6/6] RUN mvn -B clean package -DskipTests
+
+[important] le transferring context, on en reparlera plus tard !
+
+# Prédiction pour le TP09 -> Cache des couches docker
+En modifiant dans le pom.xml, la premiere instruction ne devrait plus etre CACHED, mais en COPY pom.xml , Voir build 3/6 et tout ce qui suit du build.
+
+Sortie après modif du App.java : 
+
+#5 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14
+ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#8 [build 2/6] WORKDIR /app
+#9 [build 3/6] COPY pom.xml .
+#10 [build 4/6] RUN mvn -B dependency:go-offline
+#11 [build 5/6] COPY src ./src
+#12 [build 6/6] RUN mvn -B clean package -DskipTests
+
+Sortie après modif pom.xml :
+
+#6 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14
+ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#8 [build 2/6] WORKDIR /app
+#9 [build 3/6] COPY pom.xml .
+#10 [build 4/6] RUN mvn -B dependency:go-offline
+#11 [build 5/6] COPY src ./src
+#12 [build 6/6] RUN mvn -B clean package -
+
+
+Ok notre pull request est faites, maintenant on va attendre avant de la merge  :
+![pull request](image-9.png)
+
+Etape : Cache Docker en CI(type=gha) :
+Prédiction : Même si le job tourne sur une machine GitHub actions neuve, je pense que les couches jusqu'au RUN mvn -B dependency:go-offline seront quand meme marquées en CACHED grace au fait qu'on met le type de cache en gha, sauvegardé par le 1er run.
+
+
+Sortie du 2eme run :
+
+```text
+#8 [build 1/6] FROM docker.io/library/maven:3.9-eclipse-temurin-25@sha256:93b8a14ea2f412782e4e842651273b4d903e35cc496284f178fbbe2d67d00976
+#10 importing cache manifest from gha:7781409407121724224
+#11 [build 2/6] WORKDIR /app
+#11 CACHED
+#12 [build 3/6] COPY pom.xml .
+#12 CACHED
+#13 [build 4/6] RUN mvn -B dependency:go-offline
+#13 CACHED
+#14 [build 5/6] COPY src ./src
+#14 DONE 3.7s
+#15 [build 6/6] RUN mvn -B clean package -DskipTests
+#15 DONE 2.4s
+```
+
+Ecart : Prédiction confirmée, malgré la machine neuve, Buildx importe le cache `gha` et marque `[build 2/6]` à `[build 4/6]` en `CACHED` ; seuls `COPY src` et `mvn clean package` se rejouent (en ~6 s).
