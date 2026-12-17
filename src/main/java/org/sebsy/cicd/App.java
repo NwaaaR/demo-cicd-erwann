@@ -66,7 +66,4 @@ public final class App {
       out.write(payload);
     }
   }
-
-// test GHA cache
-
 }
