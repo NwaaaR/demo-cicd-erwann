@@ -173,3 +173,30 @@ Cause : règle SpotBugs, on reproche de comparer 2 strings avec un == au lieu d'
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
+
+Après avoir push les changements, on voit bien que ça marche :
+![Les tests sont bons :](image-1.png)
+
+
+On va maintenant casser le VersionTest.java :
+Les 2 builds ne marchent pas car on a saboté le VersionTest.java
+
+On va réparer la main, en utilisant revert on est bon c'est repassé au vert :
+![screenshot en appuie](image-2.png)
+
+https://github.com/NwaaaR/demo-cicd-erwann/actions/runs/50049275361
+
+Maintenant on va vérifier qu'un echec sur une PR n'ouvre pas d'issues :
+
+# ETAPE 6 : 
+Ok, maintenant on va passer à l'étape ou on va faire une règle qui va refuser la fusion ( Très important en prod, Ruleset de la branch main)
+
+on vient de faire le ruleset, maintenant grace à ceci, on va plus faire de push vers le main directement, mais plutot via une PR verte pour justement avoir plus de sécu pour le code, eviter les problèmes et les erreurs.
+
+Verdict JaCoCo et verdict final sur le blocage par le ruleset :
+
+maintenant dans les 2 builds on a l'erreur disant que la rule n'est pas respecté :
+[WARNING] Rule violated for class org.sebsy.cicd.Version: instructions covered ratio is 0.75, but expected minimum is 0.80
+
+On voit ceci donc dans le pull request :
+![Pull request qui ne marche pas car build n'a pas succeeded](image-3.png)
